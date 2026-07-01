@@ -1,0 +1,12 @@
+{
+  "appId": "com.ltpos.app",
+  "appName": "LT POS",
+  "webDir": "assets",
+  "bundledWebRuntime": false,
+  "server": {
+    "allowNavigation": [
+      "127.0.0.1",
+      "localhost"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+    "name": "lt-pos/lt-pos",
+    "description": "LT POS - Point of Sale Offline First untuk UMKM",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.0",
+        "google/apiclient": "^2.15.0",
+        "dompdf/dompdf": "^2.0.8",
+        "phpoffice/phpspreadsheet": "^1.29.0"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true
+    }
+}
