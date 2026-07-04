@@ -13,6 +13,15 @@ if (is_logged_in()) {
 
 $error = '';
 
+// Fetch all active users for dropdown
+$usersList = [];
+try {
+    $db = db();
+    $usersList = $db->query("SELECT username, name FROM users WHERE status = 1 ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC);
+} catch (Exception $e) {
+    writeLog('Auth', 'ERROR', "Failed to fetch users list for login dropdown: " . $e->getMessage());
+}
+
 // Handle POST login request
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
@@ -75,8 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="login-logo">
                     <i class="bi bi-shop-window"></i>
                 </div>
-                <h1 class="login-title">LT POS</h1>
-                <div class="login-subtitle">Aplikasi POS Sederhana & Ringan</div>
+                <h1 class="login-title">lt-POS</h1>
             </div>
             
             <?php if (!empty($error)): ?>
@@ -89,7 +97,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <form action="" method="POST" autocomplete="off">
                 <div class="form-group">
                     <label for="username" class="form-label">Username</label>
-                    <input type="text" name="username" id="username" class="form-control" placeholder="Masukkan username" required autofocus value="<?= isset($_POST['username']) ? sanitize($_POST['username']) : '' ?>">
+                    <select name="username" id="username" class="form-control" required autofocus style="padding: 4px 12px;">
+                        <option value="" disabled <?= !isset($_POST['username']) ? 'selected' : '' ?>>Pilih Username</option>
+                        <?php foreach ($usersList as $u): ?>
+                            <option value="<?= sanitize($u['username']) ?>" <?= (isset($_POST['username']) && $_POST['username'] === $u['username']) ? 'selected' : '' ?>>
+                                <?= sanitize($u['name']) ?> (<?= sanitize($u['username']) ?>)
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
                 
                 <div class="form-group">
