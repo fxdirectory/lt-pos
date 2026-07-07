@@ -35,7 +35,7 @@ $credentialsUploaded = file_exists($credentialsPath);
             <i class="bi bi-shop"></i> Profil & Identitas Toko
         </h3>
         
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="settings-form-grid">
             <div class="form-group">
                 <label for="shop_name" class="form-label">Nama Toko <span style="color: red;">*</span></label>
                 <input type="text" name="shop_name" id="shop_name" class="form-control" placeholder="Nama toko Anda" value="<?= sanitize($shopName) ?>" required>
@@ -58,7 +58,7 @@ $credentialsUploaded = file_exists($credentialsPath);
             <textarea name="shop_address" id="shop_address" class="form-control" placeholder="Masukkan alamat lengkap toko" required><?= sanitize($shopAddress) ?></textarea>
         </div>
         
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="settings-form-grid">
             <div class="form-group">
                 <label for="shop_tax" class="form-label">Pajak Transaksi Kasir (%) <span style="color: red;">*</span></label>
                 <input type="number" name="shop_tax" id="shop_tax" class="form-control" placeholder="0" min="0" max="100" value="<?= sanitize($shopTax) ?>" required>

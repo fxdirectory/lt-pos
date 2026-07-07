@@ -22,22 +22,78 @@ function initPOS() {
         taxRate = parseFloat(window.posTaxRate) / 100;
     }
     
-    // 3. Event listeners for search
+    // 3. Event listeners for search & suggestions
     const searchInput = document.getElementById('posSearch');
-    if (searchInput) {
+    const suggestionsBox = document.getElementById('posSuggestions');
+    if (searchInput && suggestionsBox) {
         searchInput.addEventListener('input', function() {
+            const query = this.value.trim().toLowerCase();
+            
+            // Render grid filter as usual
             filterProducts(this.value);
             
+            // Auto suggestions dropdown logic
+            if (query.length === 0) {
+                suggestionsBox.style.display = 'none';
+                suggestionsBox.innerHTML = '';
+                return;
+            }
+            
+            const matched = products.filter(p => {
+                return p.status === 1 && (
+                    p.name.toLowerCase().includes(query) ||
+                    p.sku.toLowerCase().includes(query) ||
+                    (p.barcode && p.barcode.includes(query))
+                );
+            });
+            
+            if (matched.length === 0) {
+                suggestionsBox.style.display = 'none';
+                suggestionsBox.innerHTML = '';
+                return;
+            }
+            
+            suggestionsBox.innerHTML = '';
+            suggestionsBox.style.display = 'block';
+            
+            matched.slice(0, 10).forEach(p => { // Show max 10 suggestions
+                const item = document.createElement('div');
+                item.className = 'suggestion-item';
+                item.innerHTML = `
+                    <div style="display: flex; flex-direction: column;">
+                        <span class="suggestion-name">${p.name}</span>
+                        <span class="suggestion-sku-stock">${p.sku} | Stok: ${p.stock_qty}</span>
+                    </div>
+                    <span class="suggestion-price">${formatRupiah(p.sell_price)}</span>
+                `;
+                item.addEventListener('click', function() {
+                    addToCart(p.id);
+                    searchInput.value = '';
+                    suggestionsBox.style.display = 'none';
+                    suggestionsBox.innerHTML = '';
+                    filterProducts(''); // Reset grid
+                    searchInput.focus();
+                });
+                suggestionsBox.appendChild(item);
+            });
+            
             // Simulating instant barcode scanner input:
-            // If the query is an exact barcode match, add it immediately and clear input
-            const query = this.value.trim();
-            if (query.length >= 4) { // Barcodes are usually longer
+            if (query.length >= 4) { 
                 const matchedProduct = products.find(p => p.barcode === query || p.sku === query.toUpperCase());
                 if (matchedProduct) {
                     addToCart(matchedProduct.id);
-                    this.value = '';
-                    filterProducts(''); // Reset grid
+                    searchInput.value = '';
+                    suggestionsBox.style.display = 'none';
+                    suggestionsBox.innerHTML = '';
+                    filterProducts(''); 
                 }
+            }
+        });
+        
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !suggestionsBox.contains(e.target)) {
+                suggestionsBox.style.display = 'none';
             }
         });
     }

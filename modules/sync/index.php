@@ -49,18 +49,22 @@ $spreadsheetId = getSetting('spreadsheet_id', '');
 $spreadsheetUrl = !empty($spreadsheetId) ? "https://docs.google.com/spreadsheets/d/{$spreadsheetId}/edit" : "#";
 ?>
 
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-    <h1>Sinkronisasi Google Spreadsheet</h1>
+<div class="products-header-row">
+    <div style="margin-bottom: 16px;">
+        <h1>Sinkronisasi Google Spreadsheet</h1>
+    </div>
     
-    <?php if ($isOnline && $pendingCount > 0): ?>
-        <a href="<?= base_url('index.php?module=sync&action=run') ?>" class="btn btn-primary">
-            <i class="bi bi-arrow-repeat"></i> Sinkronkan Sekarang
-        </a>
-    <?php else: ?>
-        <button class="btn btn-secondary" style="opacity: 0.5; cursor: not-allowed;" disabled>
-            <i class="bi bi-arrow-repeat"></i> Sinkronkan Sekarang
-        </button>
-    <?php endif; ?>
+    <div class="products-action-buttons">
+        <?php if ($isOnline && $pendingCount > 0): ?>
+            <a href="<?= base_url('index.php?module=sync&action=run') ?>" class="btn btn-primary">
+                <i class="bi bi-arrow-repeat"></i> Sinkronkan Sekarang
+            </a>
+        <?php else: ?>
+            <button class="btn btn-secondary" style="opacity: 0.5; cursor: not-allowed;" disabled>
+                <i class="bi bi-arrow-repeat"></i> Sinkronkan Sekarang
+            </button>
+        <?php endif; ?>
+    </div>
 </div>
 
 <?php if (isset($error)): ?>

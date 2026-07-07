@@ -11,11 +11,11 @@ checkRole('owner');
 $pageTitle = "Tambah Kategori - LT POS";
 ?>
 
-<div style="margin-bottom: 24px;">
-    <a href="<?= base_url('index.php?module=categories') ?>" class="btn btn-secondary btn-sm">
+<div style="margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
+    <h1 style="margin-top: 10px;">Tambah Kategori Baru</h1>
+    <a href="<?= base_url('index.php?module=categories') ?>" class="btn btn-secondary">
         <i class="bi bi-arrow-left"></i> Kembali
     </a>
-    <h1 style="margin-top: 16px;">Tambah Kategori Baru</h1>
 </div>
 
 <div class="card" style="max-width: 600px;">
@@ -30,7 +30,7 @@ $pageTitle = "Tambah Kategori - LT POS";
             <textarea name="description" id="description" class="form-control" placeholder="Masukkan deskripsi singkat kategori (opsional)"></textarea>
         </div>
         
-        <div style="margin-top: 24px; display: flex; gap: 8px;">
+        <div style="margin-top: 24px; display: flex; gap: 8px; justify-content:space-between;">
             <button type="submit" class="btn btn-primary">
                 <i class="bi bi-save"></i> Simpan Kategori
             </button>

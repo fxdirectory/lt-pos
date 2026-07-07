@@ -23,11 +23,15 @@ try {
 $currentUserId = $_SESSION['user_id'];
 ?>
 
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-    <h1>Manajemen User</h1>
-    <a href="<?= base_url('index.php?module=users&action=create') ?>" class="btn btn-primary">
-        <i class="bi bi-person-plus"></i> Tambah User Baru
-    </a>
+<div class="products-header-row">
+    <div style="margin-bottom: 16px;">
+        <h1>Manajemen User</h1>
+    </div>
+    <div class="products-action-buttons">
+        <a href="<?= base_url('index.php?module=users&action=create') ?>" class="btn btn-primary">
+            <i class="bi bi-person-plus"></i> Tambah User Baru
+        </a>
+    </div>
 </div>
 
 <?php if (isset($error)): ?>

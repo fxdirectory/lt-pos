@@ -83,6 +83,14 @@ $isActive = function($moduleName) use ($currentModule) {
                 </a>
             </li>
         <?php endif; ?>
+        
+        <!-- Separator & Logout Button for Mobile/Tablet only -->
+        <li class="sidebar-item sidebar-logout-item" style="border-top: 1px solid #E2E8F0; margin-top: auto; padding-top: 8px;">
+            <a href="<?= base_url('modules/login/logout.php') ?>" onclick="return confirm('Apakah Anda yakin ingin keluar?')">
+                <i class="bi bi-box-arrow-right" style="color: #EF4444;"></i>
+                <span style="color: #EF4444; font-weight: 600;">Keluar</span>
+            </a>
+        </li>
     </ul>
 </aside>
 

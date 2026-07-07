@@ -66,6 +66,29 @@ a {
     background-color: rgba(255, 255, 255, 0.1);
 }
 
+.navback{
+    display: none
+}
+
+.back-btn {
+    background: transparent;
+    border: none;
+    color: #FFFFFF;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 2px;
+    transition: all 0.2s ease;
+}
+.back-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+.menu-toggle-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
 .navbar-menu-desktop {
     display: flex;
     align-items: center;
@@ -127,24 +150,9 @@ a {
     border-color: #FFFFFF;
 }
 
-/* Sidebar */
+/* Sidebar - Hidden on Desktop */
 .sidebar {
-    position: fixed;
-    top: 50px;
-    left: -220px; /* Collapsed by default on mobile */
-    bottom: 0;
-    width: 220px;
-    background-color: #FFFFFF;
-    border-right: 1px solid #E2E8F0;
-    z-index: 999;
-    padding: 16px 0;
-    overflow-y: auto;
-    transition: left 0.3s ease;
-    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
-}
-
-.sidebar.show {
-    left: 0;
+    display: none;
 }
 
 .sidebar-menu {
@@ -182,6 +190,8 @@ a {
     min-height: calc(100vh - 50px);
     display: flex;
     flex-direction: column;
+    flex: 1;
+    width: 100%;
 }
 
 .main-content {
@@ -469,10 +479,31 @@ textarea.form-control {
     }
 }
 
+/* Products Page Header */
+.products-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.products-action-buttons {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+/* Settings Page Form Grid */
+.settings-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
 /* --- Responsive Media Queries --- */
 
-/* Mobile / Tablet Viewports */
-@media (max-width: 991px) {
+/* Mobile & Tablet Viewports (Layar <= 1023px) */
+@media (max-width: 1023px) {
     .navbar-menu-desktop {
         display: none !important;
     }
@@ -481,20 +512,95 @@ textarea.form-control {
         display: flex;
     }
     
+    .navbar-user .logout-btn {
+        display: none !important; /* Sembunyikan tombol keluar di navbar atas */
+    }
+    
     .sidebar {
-        /* Sidebar is shown above on mobile */
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 50px;
+        left: -220px; /* Sembunyikan default di mobile/tablet */
+        bottom: 0;
+        width: 220px;
+        background-color: #FFFFFF;
+        border-right: 1px solid #E2E8F0;
+        z-index: 999;
+        padding: 16px 0;
+        overflow-y: auto;
+        transition: left 0.3s ease;
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+    }
+    
+    .sidebar.show {
+        left: 0;
+    }
+    
+    .sidebar-menu {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        margin: 0;
+        padding: 0;
+    }
+    
+    /* POS Mobile/Tablet Layout (Perubahan Urutan Card) */
+    .pos-container {
+        flex-direction: column;
+        height: auto !important;
+        min-height: auto !important;
+        gap: 16px !important;
+    }
+    
+    .pos-products-column {
+        display: contents !important;
+    }
+    
+    .pos-search-bar {
+        order: 1 !important;
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 2px;
+        padding: 12px;
+        height: auto !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    
+    .pos-cart-column {
+        order: 2 !important;
+        height: auto !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    
+    .pos-products-grid {
+        order: 3 !important;
+        height: 350px !important;
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 2px;
+        padding: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .navback{
+        display: block
     }
 }
 
-/* Small Mobile Devices */
-@media (max-width: 768px) {
+/* Mobile Viewports Only (Layar <= 767px) */
+@media (max-width: 767px) {
     .content-wrapper {
         padding: 16px;
     }
     
     h1 {
         font-size: 22px;
-        margin-bottom: 16px;
+        text-align: left;
+    }
+    
+    h2 {
+        font-size: 18px;
     }
     
     .navbar {
@@ -502,6 +608,62 @@ textarea.form-control {
     }
     
     .navbar-user .user-info {
-        display: none; /* Hide textual role info to save space */
+        display: none; /* Sembunyikan nama dan role kasir untuk hemat ruang */
+    }
+
+    .navback{
+        display: block
+    }
+
+    /* Product Module Mobile Specific Overrides */
+    .products-header-row {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 12px;
+    }
+    
+    .products-action-buttons {
+        width: 100%;
+        margin-bottom: 16px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    
+    .products-action-buttons .btn {
+        flex: 1; /* Stretch buttons equally on mobile */
+        min-width: 100px;
+    }
+
+    .card-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 12px !important;
+    }
+    
+    .card-header form {
+        width: 100% !important;
+        display: flex;
+        gap: 8px;
+    }
+    
+    .card-header form .form-control {
+        width: 100% !important; /* Stretch search input */
+    }
+    
+    .table th, .table td {
+        white-space: nowrap !important;
+    }
+    
+    .pagination-container {
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: center !important;
+        text-align: center;
+        gap: 8px;
+    }
+
+    .settings-form-grid {
+        grid-template-columns: 1fr !important;
     }
 }

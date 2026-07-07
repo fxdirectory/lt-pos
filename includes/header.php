@@ -28,11 +28,13 @@ if (!function_exists('base_url')) {
         <!-- Top Navbar -->
         <header class="navbar">
             <div style="display: flex; align-items: center; gap: 12px;">
-                <?php if (is_logged_in()): ?>
-                    <button class="menu-toggle-btn" id="menuToggle" aria-label="Toggle Menu">
-                        <i class="bi bi-list" style="font-size: 20px;"></i>
-                    </button>
-                <?php endif; ?>
+                <div class="navback">
+                    <?php if (is_logged_in() && ($_GET['module'] ?? 'dashboard') !== 'dashboard'): ?>
+                        <button class="back-btn" onclick="window.history.length > 1 ? window.history.back() : window.location.href='<?= base_url('index.php') ?>';" aria-label="Go Back">
+                            <i class="bi bi-chevron-left" style="font-size: 18px;"></i>
+                        </button>
+                        <?php endif; ?>
+                    </div>
                 <div class="navbar-brand">
                     <i class="bi bi-shop-window"></i>
                     <span><?= sanitize(getSetting('shop_name', 'LT POS')) ?></span>
@@ -72,15 +74,21 @@ if (!function_exists('base_url')) {
                     <?php endif; ?>
                 </nav>
                 
-                <div class="navbar-user">
-                    <div class="user-info">
-                        <div class="user-name"><?= sanitize($_SESSION['name'] ?? $_SESSION['username']) ?></div>
-                        <div class="user-role"><?= sanitize(ucfirst($_SESSION['role'] ?? 'Kasir')) ?></div>
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <div class="navbar-user">
+                        <div class="user-info">
+                            <div class="user-name"><?= sanitize($_SESSION['name'] ?? $_SESSION['username']) ?></div>
+                            <div class="user-role"><?= sanitize(ucfirst($_SESSION['role'] ?? 'Kasir')) ?></div>
+                        </div>
+                        <!-- Logout form or link -->
+                        <a href="<?= base_url('modules/login/logout.php') ?>" class="logout-btn" onclick="return confirm('Apakah Anda yakin ingin keluar?')">
+                            <i class="bi bi-box-arrow-right"></i> Keluar
+                        </a>
                     </div>
-                    <!-- Logout form or link -->
-                    <a href="<?= base_url('modules/login/logout.php') ?>" class="logout-btn" onclick="return confirm('Apakah Anda yakin ingin keluar?')">
-                        <i class="bi bi-box-arrow-right"></i> Keluar
-                    </a>
+                    
+                    <button class="menu-toggle-btn" id="menuToggle" aria-label="Toggle Menu">
+                        <i class="bi bi-list" style="font-size: 20px;"></i>
+                    </button>
                 </div>
             <?php endif; ?>
         </header>

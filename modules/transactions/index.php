@@ -55,7 +55,10 @@ try {
     <!-- Left Column: Product Grid -->
     <div class="pos-products-column">
         <div class="pos-search-bar">
-            <input type="text" id="posSearch" class="pos-search-input" placeholder="Cari nama barang, SKU, atau scan barcode..." autofocus autocomplete="off">
+            <div style="position: relative; flex: 1; display: flex; gap: 8px;">
+                <input type="text" id="posSearch" class="pos-search-input" placeholder="Cari nama barang, SKU, atau scan barcode..." autofocus autocomplete="off">
+                <div id="posSuggestions" class="pos-suggestions-box"></div>
+            </div>
             <button type="button" class="btn btn-secondary btn-sm" style="height: 40px; margin: 0;"><i class="bi bi-upc-scan"></i> Scan</button>
         </div>
         

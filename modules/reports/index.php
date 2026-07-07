@@ -97,10 +97,12 @@ try {
 }
 ?>
 
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-    <h1>Laporan Aset & Penjualan</h1>
+<div class="products-header-row">
+    <div style="margin-bottom: 16px;">
+        <h1>Laporan Aset & Penjualan</h1>
+    </div>
     
-    <div style="display: flex; gap: 8px;">
+    <div class="products-action-buttons">
         <a href="<?= base_url('index.php?module=reports&action=export_pdf&start_date=' . $startDate . '&end_date=' . $endDate . '&type=transactions') ?>" class="btn btn-danger btn-sm" id="exportPdfBtn" target="_blank">
             <i class="bi bi-file-pdf"></i> Export PDF
         </a>

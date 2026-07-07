@@ -18,7 +18,7 @@ $offset = ($page - 1) * $limit;
 
 try {
     $db = db();
-    
+
     // Count total products for pagination
     if ($search !== '') {
         $countStmt = $db->prepare("SELECT COUNT(*) FROM products WHERE name LIKE :search OR sku LIKE :search OR barcode LIKE :search");
@@ -28,11 +28,11 @@ try {
     }
     $totalRecords = $countStmt->fetchColumn();
     $totalPages = max(1, ceil($totalRecords / $limit));
-    
+
     // Adjust page if out of bounds
     $page = min($page, $totalPages);
     $offset = ($page - 1) * $limit;
-    
+
     // Fetch products
     if ($search !== '') {
         $stmt = $db->prepare("
@@ -59,7 +59,6 @@ try {
     }
     $stmt->execute();
     $products = $stmt->fetchAll();
-    
 } catch (Exception $e) {
     writeLog('Products', 'ERROR', "Failed to load products: " . $e->getMessage());
     $products = [];
@@ -71,10 +70,13 @@ try {
 $userRole = $_SESSION['role'] ?? 'kasir';
 ?>
 
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-    <h1>Daftar Produk</h1>
+<div class="products-header-row">
+    <div style="margin-bottom: 16px;">
+        <h1>Daftar Produk</h1>
+    </div>
+
     <?php if ($userRole === 'owner'): ?>
-        <div style="display: flex; gap: 8px;">
+        <div class="products-action-buttons">
             <a href="<?= base_url('index.php?module=categories') ?>" class="btn btn-secondary">
                 <i class="bi bi-tags"></i> Kategori
             </a>
@@ -101,7 +103,7 @@ $userRole = $_SESSION['role'] ?? 'kasir';
             <?php endif; ?>
         </form>
     </div>
-    
+
     <div class="table-responsive" style="margin-top: 16px;">
         <table class="table table-hover table-striped">
             <thead>
@@ -165,41 +167,43 @@ $userRole = $_SESSION['role'] ?? 'kasir';
             </tbody>
         </table>
     </div>
-    
+
     <!-- Pagination Footer -->
-    <?php if ($totalPages > 1): ?>
-        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid #E2E8F0; margin-top: 16px;">
-            <div style="color: #64748B;">
-                Menampilkan <?= min($totalRecords, $offset + 1) ?> - <?= min($totalRecords, $offset + $limit) ?> dari <?= $totalRecords ?> produk
-            </div>
-            <div style="display: flex; gap: 4px;">
-                <!-- Previous Button -->
-                <?php if ($page > 1): ?>
-                    <a href="<?= base_url('index.php?module=products&page=' . ($page - 1) . ($search !== '' ? '&search=' . urlencode($search) : '')) ?>" class="btn btn-secondary btn-sm" style="height: 32px;">
-                        <i class="bi bi-chevron-left"></i>
-                    </a>
-                <?php else: ?>
-                    <button class="btn btn-secondary btn-sm" style="height: 32px; opacity: 0.5; cursor: not-allowed;" disabled>
-                        <i class="bi bi-chevron-left"></i>
-                    </button>
-                <?php endif; ?>
-                
-                <!-- Page Indicator -->
-                <span class="btn btn-secondary btn-sm" style="height: 32px; cursor: default; background: #FFFFFF; border-color: #CBD5E1; color: #1E293B;">
-                    Halaman <?= $page ?> / <?= $totalPages ?>
-                </span>
-                
-                <!-- Next Button -->
-                <?php if ($page < $totalPages): ?>
-                    <a href="<?= base_url('index.php?module=products&page=' . ($page + 1) . ($search !== '' ? '&search=' . urlencode($search) : '')) ?>" class="btn btn-secondary btn-sm" style="height: 32px;">
-                        <i class="bi bi-chevron-right"></i>
-                    </a>
-                <?php else: ?>
-                    <button class="btn btn-secondary btn-sm" style="height: 32px; opacity: 0.5; cursor: not-allowed;" disabled>
-                        <i class="bi bi-chevron-right"></i>
-                    </button>
-                <?php endif; ?>
-            </div>
+    <div class="pagination-container" style="display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid #E2E8F0; margin-top: 16px; flex-wrap: wrap; gap: 12px;">
+        <div style="color: #64748B;">
+            <?php if ($totalRecords > 0): ?>
+                Menampilkan <?= $offset + 1 ?> - <?= min($totalRecords, $offset + $limit) ?> dari <?= $totalRecords ?> produk
+            <?php else: ?>
+                Menampilkan 0 dari 0 produk
+            <?php endif; ?>
         </div>
-    <?php endif; ?>
+        <div style="display: flex; gap: 4px;">
+            <!-- Previous Button -->
+            <?php if ($page > 1): ?>
+                <a href="<?= base_url('index.php?module=products&page=' . ($page - 1) . ($search !== '' ? '&search=' . urlencode($search) : '')) ?>" class="btn btn-secondary btn-sm" style="height: 32px;">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            <?php else: ?>
+                <button class="btn btn-secondary btn-sm" style="height: 32px; opacity: 0.5; cursor: not-allowed;" disabled>
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+            <?php endif; ?>
+
+            <!-- Page Indicator -->
+            <span class="btn btn-secondary btn-sm" style="height: 32px; cursor: default; background: #FFFFFF; border-color: #CBD5E1; color: #1E293B;">
+                Halaman <?= $page ?> / <?= $totalPages ?>
+            </span>
+
+            <!-- Next Button -->
+            <?php if ($page < $totalPages): ?>
+                <a href="<?= base_url('index.php?module=products&page=' . ($page + 1) . ($search !== '' ? '&search=' . urlencode($search) : '')) ?>" class="btn btn-secondary btn-sm" style="height: 32px;">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            <?php else: ?>
+                <button class="btn btn-secondary btn-sm" style="height: 32px; opacity: 0.5; cursor: not-allowed;" disabled>
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+            <?php endif; ?>
+        </div>
+    </div>
 </div>
