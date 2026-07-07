@@ -17,6 +17,8 @@ $shopTax = getSetting('shop_tax', '0');
 $shopPrinter = getSetting('shop_printer', 'Thermal 58mm');
 $spreadsheetId = getSetting('spreadsheet_id', '');
 $logoPath = getSetting('shop_logo', '');
+$transferBank = getSetting('payment_transfer_bank', '');
+$qrisImagePath = getSetting('payment_qris_image', '');
 
 // Check if credentials JSON exists
 $credentialsPath = dirname(dirname(__DIR__)) . '/storage/uploads/google-service-account.json';
@@ -102,6 +104,29 @@ $credentialsUploaded = file_exists($credentialsPath);
                         Unggah berkas konfigurasi JSON Service Account Google Cloud Console untuk mengaktifkan sinkronisasi otomatis.
                     </div>
                 <?php endif; ?>
+        </div>
+        
+        <!-- Section 3: Metode Pembayaran Digital (QRIS & Transfer) -->
+        <h3 style="border-bottom: 1px solid #E2E8F0; padding-bottom: 8px; margin-top: 32px; margin-bottom: 16px; color: #64748B;">
+            <i class="bi bi-credit-card"></i> Metode Pembayaran Digital
+        </h3>
+        
+        <div class="settings-form-grid">
+            <div class="form-group">
+                <label for="payment_qris_image" class="form-label">Upload QR Code QRIS (.png / .jpg, maks 1MB)</label>
+                <input type="file" name="payment_qris_image" id="payment_qris_image" class="form-control" accept="image/png, image/jpeg" style="padding-top: 6px;">
+                <?php if (!empty($qrisImagePath) && file_exists(dirname(dirname(__DIR__)) . '/' . $qrisImagePath)): ?>
+                    <div style="margin-top: 8px; display: flex; align-items: center; gap: 8px;">
+                        <img src="<?= base_url($qrisImagePath) ?>" alt="QRIS QR" style="max-height: 80px; border: 1px solid #CBD5E1; border-radius: 2px;">
+                        <span style="font-size: 10px; color: #64748B;">QRIS Terpasang</span>
+                    </div>
+                <?php endif; ?>
+            </div>
+            
+            <div class="form-group">
+                <label for="payment_transfer_bank" class="form-label">Detail Rekening Bank (Transfer)</label>
+                <textarea name="payment_transfer_bank" id="payment_transfer_bank" class="form-control" placeholder="Contoh: Bank BCA 123-456-7890 a/n Toko Jayadi" style="height: 80px;"><?= sanitize($transferBank) ?></textarea>
+                <small style="color: #64748B;">Informasi rekening akan ditampilkan kepada kasir/pelanggan ketika metode pembayaran 'Transfer' dipilih.</small>
             </div>
         </div>
         

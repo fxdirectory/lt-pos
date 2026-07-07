@@ -32,6 +32,9 @@ try {
     setSetting('shop_printer', $shopPrinter);
     setSetting('spreadsheet_id', $spreadsheetId);
     
+    $paymentTransferBank = trim($_POST['payment_transfer_bank'] ?? '');
+    setSetting('payment_transfer_bank', $paymentTransferBank);
+    
     // Ensure upload directory exists
     $uploadDir = dirname(dirname(__DIR__)) . '/storage/uploads';
     if (!file_exists($uploadDir)) {
@@ -73,6 +76,44 @@ try {
             }
         } else {
             setFlashToast("Format logo tidak didukung. Hanya diperbolehkan format PNG atau JPG.", "warning");
+        }
+    }
+    
+    // 2b. Handle QRIS Image Upload
+    if (isset($_FILES['payment_qris_image']) && $_FILES['payment_qris_image']['error'] === UPLOAD_ERR_OK) {
+        $fileTmpPath = $_FILES['payment_qris_image']['tmp_name'];
+        $fileName = $_FILES['payment_qris_image']['name'];
+        $fileSize = $_FILES['payment_qris_image']['size'];
+        $fileType = $_FILES['payment_qris_image']['type'];
+        
+        $fileNameCmps = explode(".", $fileName);
+        $fileExtension = strtolower(end($fileNameCmps));
+        
+        $allowedExtensions = ['jpg', 'jpeg', 'png'];
+        $allowedMimes = ['image/jpeg', 'image/png', 'image/jpg'];
+        
+        if (in_array($fileExtension, $allowedExtensions) && in_array($fileType, $allowedMimes)) {
+            if ($fileSize <= 1048576) { // 1MB Max
+                $newFileName = 'qris.' . $fileExtension;
+                $destPath = $uploadDir . '/' . $newFileName;
+                
+                // Remove old QRIS image if extension is different
+                $oldQris = getSetting('payment_qris_image', '');
+                if (!empty($oldQris) && file_exists(dirname(dirname(__DIR__)) . '/' . $oldQris) && $oldQris !== 'storage/uploads/' . $newFileName) {
+                    unlink(dirname(dirname(__DIR__)) . '/' . $oldQris);
+                }
+                
+                if (move_uploaded_file($fileTmpPath, $destPath)) {
+                    setSetting('payment_qris_image', 'storage/uploads/' . $newFileName);
+                    writeLog('Settings', 'INFO', "QRIS payment image updated successfully: storage/uploads/{$newFileName}");
+                } else {
+                    setFlashToast("Gagal memindahkan berkas QRIS terunggah.", "error");
+                }
+            } else {
+                setFlashToast("Ukuran berkas QRIS melebihi batas 1MB.", "warning");
+            }
+        } else {
+            setFlashToast("Format QRIS tidak didukung. Hanya diperbolehkan format PNG atau JPG.", "warning");
         }
     }
     

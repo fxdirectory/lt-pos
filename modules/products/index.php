@@ -80,12 +80,27 @@ $userRole = $_SESSION['role'] ?? 'kasir';
             <a href="<?= base_url('index.php?module=categories') ?>" class="btn btn-secondary">
                 <i class="bi bi-tags"></i> Kategori
             </a>
+            <a href="<?= base_url('index.php?module=products&action=import') ?>" class="btn" style="background-color: #16A34A; color: white; display: inline-flex; align-items: center; gap: 6px;">
+                <i class="bi bi-file-earmark-excel"></i> Import Excel
+            </a>
             <a href="<?= base_url('index.php?module=products&action=create') ?>" class="btn btn-primary">
                 <i class="bi bi-plus-circle"></i> Tambah Produk
             </a>
         </div>
     <?php endif; ?>
 </div>
+
+<?php if (isset($_SESSION['import_errors'])): ?>
+    <div class="alert alert-warning" style="margin-bottom: 20px;">
+        <h4 style="margin-top: 0; margin-bottom: 8px; font-size: 13px;"><i class="bi bi-exclamation-triangle-fill"></i> Beberapa baris dilewati saat import:</h4>
+        <ul style="margin-bottom: 0; padding-left: 20px; font-size: 11px; line-height: 1.5;">
+            <?php foreach ($_SESSION['import_errors'] as $err): ?>
+                <li><?= sanitize($err) ?></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+    <?php unset($_SESSION['import_errors']); ?>
+<?php endif; ?>
 
 <?php if (isset($error)): ?>
     <div class="alert alert-danger"><?= sanitize($error) ?></div>

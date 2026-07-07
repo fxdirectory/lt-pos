@@ -11,6 +11,8 @@ let cart = [];
 let taxRate = 0; // In decimal (e.g., 0.10 for 10%)
 let paymentMethod = 'cash';
 
+let currentTransactionId = null;
+
 function initPOS() {
     // 1. Read products data injected in HTML
     if (window.posProductsData) {
@@ -126,10 +128,30 @@ function initPOS() {
         });
     }
     
-    // 6. Checkout button
+    // 6. Action buttons
     const checkoutBtn = document.getElementById('checkoutBtn');
     if (checkoutBtn) {
         checkoutBtn.addEventListener('click', saveTransaction);
+    }
+    
+    const nextToPayBtn = document.getElementById('nextToPayBtn');
+    if (nextToPayBtn) {
+        nextToPayBtn.addEventListener('click', switchToPaymentView);
+    }
+    
+    const backToCartBtn = document.getElementById('backToCartBtn');
+    if (backToCartBtn) {
+        backToCartBtn.addEventListener('click', switchToMainView);
+    }
+    
+    const successPrintBtn = document.getElementById('successPrintBtn');
+    if (successPrintBtn) {
+        successPrintBtn.addEventListener('click', printReceipt);
+    }
+    
+    const successNewTxBtn = document.getElementById('successNewTxBtn');
+    if (successNewTxBtn) {
+        successNewTxBtn.addEventListener('click', resetPOS);
     }
     
     // Initial renders
@@ -276,15 +298,49 @@ function setPaymentMethod(method) {
     
     const cashInputGroup = document.getElementById('cashInputGroup');
     const amountPaidInput = document.getElementById('amountPaid');
+    const qrisInputGroup = document.getElementById('qrisInputGroup');
+    const transferInputGroup = document.getElementById('transferInputGroup');
+    
+    const qrisImageEl = document.getElementById('qrisImageEl');
+    const qrisImageEmpty = document.getElementById('qrisImageEmpty');
+    const transferBankText = document.getElementById('transferBankText');
+    const transferBankEmpty = document.getElementById('transferBankEmpty');
+    
+    // Hide all first
+    cashInputGroup.style.display = 'none';
+    if (qrisInputGroup) qrisInputGroup.style.display = 'none';
+    if (transferInputGroup) transferInputGroup.style.display = 'none';
+    amountPaidInput.required = false;
     
     if (method === 'cash') {
         cashInputGroup.style.display = 'block';
         amountPaidInput.value = '';
         amountPaidInput.required = true;
         amountPaidInput.focus();
-    } else {
-        cashInputGroup.style.display = 'none';
-        amountPaidInput.required = false;
+    } else if (method === 'qris') {
+        if (qrisInputGroup) {
+            qrisInputGroup.style.display = 'block';
+            if (window.posQrisImage && window.posQrisImage.trim() !== '') {
+                qrisImageEl.src = window.posQrisImage;
+                qrisImageEl.style.display = 'block';
+                qrisImageEmpty.style.display = 'none';
+            } else {
+                qrisImageEl.style.display = 'none';
+                qrisImageEmpty.style.display = 'block';
+            }
+        }
+    } else if (method === 'transfer') {
+        if (transferInputGroup) {
+            transferInputGroup.style.display = 'block';
+            if (window.posTransferBank && window.posTransferBank.trim() !== '') {
+                transferBankText.innerText = window.posTransferBank;
+                transferBankText.style.display = 'block';
+                transferBankEmpty.style.display = 'none';
+            } else {
+                transferBankText.style.display = 'none';
+                transferBankEmpty.style.display = 'block';
+            }
+        }
     }
     
     calculateTotals();
@@ -360,20 +416,39 @@ function calculateTotals() {
     // Grand total
     const total = subtotal - discount + tax;
     
-    // Update labels in HTML
+    // 1. Update labels in POS Main View (View 1)
     document.getElementById('summarySubtotal').innerText = formatRupiah(subtotal);
-    document.getElementById('summaryDiscount').innerText = formatRupiah(discount);
+    document.getElementById('summaryDiscount').innerText = '-' + formatRupiah(discount);
     document.getElementById('summaryTax').innerText = formatRupiah(tax);
     document.getElementById('summaryTotal').innerText = formatRupiah(total);
     
-    // Cash payment change calculation
+    // 2. Update labels in Payment View (View 2)
+    const paySubtotal = document.getElementById('paySubtotal');
+    if (paySubtotal) paySubtotal.innerText = formatRupiah(subtotal);
+    
+    const payDiscount = document.getElementById('payDiscount');
+    if (payDiscount) payDiscount.innerText = '-' + formatRupiah(discount);
+    
+    const payTax = document.getElementById('payTax');
+    if (payTax) payTax.innerText = formatRupiah(tax);
+    
+    const payTotal = document.getElementById('payTotal');
+    if (payTotal) payTotal.innerText = formatRupiah(total);
+    
+    // Enable/Disable next view button (Lanjutkan ke Pembayaran)
+    const nextToPayBtn = document.getElementById('nextToPayBtn');
+    if (nextToPayBtn) {
+        nextToPayBtn.disabled = (cart.length === 0);
+    }
+    
+    // Checkout button (View 2) state controls
     const changeRow = document.getElementById('changeRow');
     const changeValue = document.getElementById('summaryChange');
     const warning = document.getElementById('cashWarning');
     const checkoutBtn = document.getElementById('checkoutBtn');
     
     if (cart.length === 0) {
-        checkoutBtn.disabled = true;
+        if (checkoutBtn) checkoutBtn.disabled = true;
         if (changeRow) changeRow.style.display = 'none';
         if (warning) warning.style.display = 'none';
         return;
@@ -389,18 +464,129 @@ function calculateTotals() {
         if (amountPaid < total) {
             if (changeValue) changeValue.innerText = '-';
             if (warning) warning.style.display = 'block';
-            checkoutBtn.disabled = true;
+            if (checkoutBtn) checkoutBtn.disabled = true;
         } else {
             if (changeValue) changeValue.innerText = formatRupiah(change);
             if (warning) warning.style.display = 'none';
-            checkoutBtn.disabled = false;
+            if (checkoutBtn) checkoutBtn.disabled = false;
         }
     } else {
         // QRIS or Transfer
         if (changeRow) changeRow.style.display = 'none';
         if (warning) warning.style.display = 'none';
-        checkoutBtn.disabled = false;
+        if (checkoutBtn) checkoutBtn.disabled = false;
     }
+}
+
+/**
+ * Navigation switchers
+ */
+function switchToPaymentView() {
+    if (cart.length === 0) return;
+    
+    // Render static summary item list in View 2
+    const paymentSummaryList = document.getElementById('paymentSummaryList');
+    if (paymentSummaryList) {
+        paymentSummaryList.innerHTML = '';
+        cart.forEach(item => {
+            const row = document.createElement('div');
+            row.style.display = 'flex';
+            row.style.justifyContent = 'space-between';
+            row.style.fontSize = '11px';
+            row.style.borderBottom = '1px solid #F1F5F9';
+            row.style.paddingBottom = '6px';
+            row.innerHTML = `
+                <div>
+                    <strong>${item.name}</strong><br>
+                    <span style="color: #64748B;">${item.qty} x ${formatRupiah(item.sell_price)}</span>
+                </div>
+                <div style="font-weight: 600; align-self: center;">
+                    ${formatRupiah(item.sell_price * item.qty)}
+                </div>
+            `;
+            paymentSummaryList.appendChild(row);
+        });
+    }
+    
+    document.getElementById('posMainView').style.display = 'none';
+    document.getElementById('posPaymentView').style.display = 'block';
+    document.getElementById('posSuccessView').style.display = 'none';
+    
+    setPaymentMethod(paymentMethod);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchToMainView() {
+    document.getElementById('posMainView').style.display = 'block';
+    document.getElementById('posPaymentView').style.display = 'none';
+    document.getElementById('posSuccessView').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchToSuccessView(txData, invoiceNo, cashierName, dtString) {
+    document.getElementById('posMainView').style.display = 'none';
+    document.getElementById('posPaymentView').style.display = 'none';
+    document.getElementById('posSuccessView').style.display = 'block';
+    
+    document.getElementById('successInvoiceNo').innerText = invoiceNo;
+    document.getElementById('successDateTime').innerText = dtString;
+    document.getElementById('successCashierName').innerText = cashierName;
+    document.getElementById('successPaymentMethod').innerText = txData.payment_method;
+    
+    const successItemsList = document.getElementById('successItemsList');
+    if (successItemsList) {
+        successItemsList.innerHTML = '';
+        txData.items.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.style.borderBottom = '1px solid #F1F5F9';
+            tr.innerHTML = `
+                <td style="padding: 6px 0;">${item.name}</td>
+                <td style="text-align: center; padding: 6px 0;">${item.qty}</td>
+                <td style="text-align: right; padding: 6px 0;">${formatRupiah(item.subtotal)}</td>
+            `;
+            successItemsList.appendChild(tr);
+        });
+    }
+    
+    document.getElementById('successSubtotal').innerText = formatRupiah(txData.subtotal);
+    document.getElementById('successDiscount').innerText = '-' + formatRupiah(txData.discount);
+    document.getElementById('successTax').innerText = formatRupiah(txData.tax);
+    document.getElementById('successTotal').innerText = formatRupiah(txData.total);
+    document.getElementById('successAmountPaid').innerText = formatRupiah(txData.amount_paid);
+    document.getElementById('successChange').innerText = formatRupiah(txData.change_amount);
+    
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function printReceipt() {
+    if (!currentTransactionId) return;
+    const receiptUrl = `${window.posReceiptUrl}&id=${currentTransactionId}`;
+    window.open(receiptUrl, 'ReceiptPrint', 'width=380,height=600,menubar=no,toolbar=no,location=no,status=no');
+}
+
+function resetPOS() {
+    cart = [];
+    currentTransactionId = null;
+    paymentMethod = 'cash';
+    
+    const discountEl = document.getElementById('discountInput');
+    if (discountEl) discountEl.value = '';
+    
+    const notesEl = document.getElementById('notes');
+    if (notesEl) notesEl.value = '';
+    
+    const amountPaidEl = document.getElementById('amountPaid');
+    if (amountPaidEl) amountPaidEl.value = '';
+    
+    const payButtons = document.querySelectorAll('.pay-method-btn');
+    payButtons.forEach(b => {
+        b.classList.remove('active');
+        if (b.getAttribute('data-method') === 'cash') b.classList.add('active');
+    });
+    
+    renderCart();
+    filterProducts('');
+    switchToMainView();
 }
 
 /**
@@ -456,8 +642,10 @@ function saveTransaction() {
     };
     
     const checkoutBtn = document.getElementById('checkoutBtn');
-    checkoutBtn.disabled = true;
-    checkoutBtn.innerText = 'Menyimpan...';
+    if (checkoutBtn) {
+        checkoutBtn.disabled = true;
+        checkoutBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Menyimpan...';
+    }
     
     // POST request
     fetch(window.posSaveUrl, {
@@ -470,15 +658,13 @@ function saveTransaction() {
     })
     .then(response => response.json())
     .then(result => {
-        checkoutBtn.innerText = 'Simpan Transaksi';
-        checkoutBtn.disabled = false;
+        if (checkoutBtn) {
+            checkoutBtn.innerHTML = '<i class="bi bi-check-circle-fill"></i> Proses & Simpan';
+            checkoutBtn.disabled = false;
+        }
         
         if (result.success) {
             window.showToast("Transaksi berhasil disimpan!", "success");
-            
-            // Open print receipt in popup window
-            const receiptUrl = `${window.posReceiptUrl}&id=${result.data.transaction_id}`;
-            window.open(receiptUrl, 'ReceiptPrint', 'width=380,height=600,menubar=no,toolbar=no,location=no,status=no');
             
             // Adjust stocks locally in the memory array so they match the database without page reloads
             cart.forEach(cartItem => {
@@ -488,30 +674,23 @@ function saveTransaction() {
                 }
             });
             
-            // Reset state
-            cart = [];
-            if (discountEl) discountEl.value = '';
-            if (notesEl) notesEl.value = '';
-            const amountPaidEl = document.getElementById('amountPaid');
-            if (amountPaidEl) amountPaidEl.value = '';
+            currentTransactionId = result.data.transaction_id;
+            const invoiceNo = result.data.invoice_no;
+            const cashierName = document.querySelector('.pos-cart-header span:nth-child(2)').innerText.replace('Kasir: ', '');
             
-            setPaymentMethod('cash'); // Reset payment method to cash
-            const payButtons = document.querySelectorAll('.pay-method-btn');
-            payButtons.forEach(b => {
-                b.classList.remove('active');
-                if (b.getAttribute('data-method') === 'cash') b.classList.add('active');
-            });
+            const now = new Date();
+            const dtString = now.toLocaleDateString('id-ID') + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
             
-            // Re-render
-            renderCart();
-            filterProducts(document.getElementById('posSearch').value);
+            switchToSuccessView(transactionData, invoiceNo, cashierName, dtString);
         } else {
             window.showToast(result.message, "error");
         }
     })
     .catch(error => {
-        checkoutBtn.innerText = 'Simpan Transaksi';
-        checkoutBtn.disabled = false;
+        if (checkoutBtn) {
+            checkoutBtn.innerHTML = '<i class="bi bi-check-circle-fill"></i> Proses & Simpan';
+            checkoutBtn.disabled = false;
+        }
         console.error('Error saving transaction:', error);
         window.showToast("Gagal menyimpan transaksi. Hubungi admin.", "error");
     });
